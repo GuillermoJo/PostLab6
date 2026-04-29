@@ -3,29 +3,29 @@ Postlab6.elf:     file format elf32-avr
 
 Sections:
 Idx Name          Size      VMA       LMA       File off  Algn
-  0 .data         000000ac  00800100  0000029a  0000030e  2**0
+  0 .data         000000ac  00800100  0000031c  00000390  2**0
                   CONTENTS, ALLOC, LOAD, DATA
-  1 .text         0000029a  00000000  00000000  00000074  2**1
+  1 .text         0000031c  00000000  00000000  00000074  2**1
                   CONTENTS, ALLOC, LOAD, READONLY, CODE
-  2 .comment      00000030  00000000  00000000  000003ba  2**0
+  2 .comment      00000030  00000000  00000000  0000043c  2**0
                   CONTENTS, READONLY
-  3 .note.gnu.avr.deviceinfo 00000040  00000000  00000000  000003ec  2**2
+  3 .note.gnu.avr.deviceinfo 00000040  00000000  00000000  0000046c  2**2
                   CONTENTS, READONLY
-  4 .debug_aranges 00000068  00000000  00000000  0000042c  2**0
+  4 .debug_aranges 00000078  00000000  00000000  000004ac  2**0
                   CONTENTS, READONLY, DEBUGGING
-  5 .debug_info   00000a1b  00000000  00000000  00000494  2**0
+  5 .debug_info   00000a85  00000000  00000000  00000524  2**0
                   CONTENTS, READONLY, DEBUGGING
-  6 .debug_abbrev 00000717  00000000  00000000  00000eaf  2**0
+  6 .debug_abbrev 00000717  00000000  00000000  00000fa9  2**0
                   CONTENTS, READONLY, DEBUGGING
-  7 .debug_line   000003b4  00000000  00000000  000015c6  2**0
+  7 .debug_line   000004a8  00000000  00000000  000016c0  2**0
                   CONTENTS, READONLY, DEBUGGING
-  8 .debug_frame  000000e0  00000000  00000000  0000197c  2**2
+  8 .debug_frame  00000100  00000000  00000000  00001b68  2**2
                   CONTENTS, READONLY, DEBUGGING
-  9 .debug_str    00000423  00000000  00000000  00001a5c  2**0
+  9 .debug_str    00000449  00000000  00000000  00001c68  2**0
                   CONTENTS, READONLY, DEBUGGING
- 10 .debug_loc    000001e2  00000000  00000000  00001e7f  2**0
+ 10 .debug_loc    00000203  00000000  00000000  000020b1  2**0
                   CONTENTS, READONLY, DEBUGGING
- 11 .debug_ranges 00000058  00000000  00000000  00002061  2**0
+ 11 .debug_ranges 00000068  00000000  00000000  000022b4  2**0
                   CONTENTS, READONLY, DEBUGGING
 
 Disassembly of section .text:
@@ -70,402 +70,517 @@ Disassembly of section .text:
   74:	11 e0       	ldi	r17, 0x01	; 1
   76:	a0 e0       	ldi	r26, 0x00	; 0
   78:	b1 e0       	ldi	r27, 0x01	; 1
-  7a:	ea e9       	ldi	r30, 0x9A	; 154
-  7c:	f2 e0       	ldi	r31, 0x02	; 2
+  7a:	ec e1       	ldi	r30, 0x1C	; 28
+  7c:	f3 e0       	ldi	r31, 0x03	; 3
   7e:	02 c0       	rjmp	.+4      	; 0x84 <__do_copy_data+0x10>
   80:	05 90       	lpm	r0, Z+
   82:	0d 92       	st	X+, r0
   84:	ac 3a       	cpi	r26, 0xAC	; 172
   86:	b1 07       	cpc	r27, r17
   88:	d9 f7       	brne	.-10     	; 0x80 <__do_copy_data+0xc>
-  8a:	0e 94 11 01 	call	0x222	; 0x222 <main>
-  8e:	0c 94 4b 01 	jmp	0x296	; 0x296 <_exit>
+  8a:	0e 94 50 01 	call	0x2a0	; 0x2a0 <main>
+  8e:	0c 94 8c 01 	jmp	0x318	; 0x318 <_exit>
 
 00000092 <__bad_interrupt>:
   92:	0c 94 00 00 	jmp	0	; 0x0 <__vectors>
 
-00000096 <iniciar_uart>:
+00000096 <iniciar_leds_ascii>:
+// LEDS ASCII
 
-//  UART
-// Configura velocidad, habilita RX/TX, formato 8N1
+static void iniciar_leds_ascii(void)
+{
+    // D13-D8 están en PORTB: PB5-PB0
+    DDRB |= (1 << PB5) | (1 << PB4) | (1 << PB3) |
+  96:	84 b1       	in	r24, 0x04	; 4
+  98:	8f 63       	ori	r24, 0x3F	; 63
+  9a:	84 b9       	out	0x04, r24	; 4
+            (1 << PB2) | (1 << PB1) | (1 << PB0);
+
+    // D7-D6 están en PORTD: PD7-PD6
+    DDRD |= (1 << PD7) | (1 << PD6);
+  9c:	8a b1       	in	r24, 0x0a	; 10
+  9e:	80 6c       	ori	r24, 0xC0	; 192
+  a0:	8a b9       	out	0x0a, r24	; 10
+
+    // Apagar LEDs al inicio
+    PORTB &= ~((1 << PB5) | (1 << PB4) | (1 << PB3) |
+  a2:	85 b1       	in	r24, 0x05	; 5
+  a4:	80 7c       	andi	r24, 0xC0	; 192
+  a6:	85 b9       	out	0x05, r24	; 5
+               (1 << PB2) | (1 << PB1) | (1 << PB0));
+
+    PORTD &= ~((1 << PD7) | (1 << PD6));
+  a8:	8b b1       	in	r24, 0x0b	; 11
+  aa:	8f 73       	andi	r24, 0x3F	; 63
+  ac:	8b b9       	out	0x0b, r24	; 11
+  ae:	08 95       	ret
+
+000000b0 <mostrar_ascii_leds>:
+}
+
+static void mostrar_ascii_leds(uint8_t dato)
+{
+    // Limpiar LEDs
+    PORTB &= ~((1 << PB5) | (1 << PB4) | (1 << PB3) |
+  b0:	95 b1       	in	r25, 0x05	; 5
+  b2:	90 7c       	andi	r25, 0xC0	; 192
+  b4:	95 b9       	out	0x05, r25	; 5
+               (1 << PB2) | (1 << PB1) | (1 << PB0));
+
+    PORTD &= ~((1 << PD7) | (1 << PD6));
+  b6:	9b b1       	in	r25, 0x0b	; 11
+  b8:	9f 73       	andi	r25, 0x3F	; 63
+  ba:	9b b9       	out	0x0b, r25	; 11
+
+    // Bits 7 a 2 en D13 a D8
+    if (dato & (1 << 7)) PORTB |= (1 << PB5); // D13
+  bc:	88 23       	and	r24, r24
+  be:	1c f4       	brge	.+6      	; 0xc6 <mostrar_ascii_leds+0x16>
+  c0:	95 b1       	in	r25, 0x05	; 5
+  c2:	90 62       	ori	r25, 0x20	; 32
+  c4:	95 b9       	out	0x05, r25	; 5
+    if (dato & (1 << 6)) PORTB |= (1 << PB4); // D12
+  c6:	86 ff       	sbrs	r24, 6
+  c8:	03 c0       	rjmp	.+6      	; 0xd0 <mostrar_ascii_leds+0x20>
+  ca:	95 b1       	in	r25, 0x05	; 5
+  cc:	90 61       	ori	r25, 0x10	; 16
+  ce:	95 b9       	out	0x05, r25	; 5
+    if (dato & (1 << 5)) PORTB |= (1 << PB3); // D11
+  d0:	85 ff       	sbrs	r24, 5
+  d2:	03 c0       	rjmp	.+6      	; 0xda <mostrar_ascii_leds+0x2a>
+  d4:	95 b1       	in	r25, 0x05	; 5
+  d6:	98 60       	ori	r25, 0x08	; 8
+  d8:	95 b9       	out	0x05, r25	; 5
+    if (dato & (1 << 4)) PORTB |= (1 << PB2); // D10
+  da:	84 ff       	sbrs	r24, 4
+  dc:	03 c0       	rjmp	.+6      	; 0xe4 <mostrar_ascii_leds+0x34>
+  de:	95 b1       	in	r25, 0x05	; 5
+  e0:	94 60       	ori	r25, 0x04	; 4
+  e2:	95 b9       	out	0x05, r25	; 5
+    if (dato & (1 << 3)) PORTB |= (1 << PB1); // D9
+  e4:	83 ff       	sbrs	r24, 3
+  e6:	03 c0       	rjmp	.+6      	; 0xee <mostrar_ascii_leds+0x3e>
+  e8:	95 b1       	in	r25, 0x05	; 5
+  ea:	92 60       	ori	r25, 0x02	; 2
+  ec:	95 b9       	out	0x05, r25	; 5
+    if (dato & (1 << 2)) PORTB |= (1 << PB0); // D8
+  ee:	82 ff       	sbrs	r24, 2
+  f0:	03 c0       	rjmp	.+6      	; 0xf8 <mostrar_ascii_leds+0x48>
+  f2:	95 b1       	in	r25, 0x05	; 5
+  f4:	91 60       	ori	r25, 0x01	; 1
+  f6:	95 b9       	out	0x05, r25	; 5
+
+    // Bits 1 y 0 en D7 y D6
+    if (dato & (1 << 1)) PORTD |= (1 << PD7); // D7
+  f8:	81 ff       	sbrs	r24, 1
+  fa:	03 c0       	rjmp	.+6      	; 0x102 <mostrar_ascii_leds+0x52>
+  fc:	9b b1       	in	r25, 0x0b	; 11
+  fe:	90 68       	ori	r25, 0x80	; 128
+ 100:	9b b9       	out	0x0b, r25	; 11
+    if (dato & (1 << 0)) PORTD |= (1 << PD6); // D6
+ 102:	80 ff       	sbrs	r24, 0
+ 104:	03 c0       	rjmp	.+6      	; 0x10c <mostrar_ascii_leds+0x5c>
+ 106:	8b b1       	in	r24, 0x0b	; 11
+ 108:	80 64       	ori	r24, 0x40	; 64
+ 10a:	8b b9       	out	0x0b, r24	; 11
+ 10c:	08 95       	ret
+
+0000010e <iniciar_uart>:
+
+// UART
+
 static void iniciar_uart(uint16_t ubrr)
 {
-	UBRR0H = (uint8_t)(ubrr >> 8);
-  96:	90 93 c5 00 	sts	0x00C5, r25	; 0x8000c5 <__TEXT_REGION_LENGTH__+0x7f80c5>
-	UBRR0L = (uint8_t)(ubrr);
-  9a:	80 93 c4 00 	sts	0x00C4, r24	; 0x8000c4 <__TEXT_REGION_LENGTH__+0x7f80c4>
-	UCSR0B = (1 << RXEN0) | (1 << TXEN0);   // habilitar RX y TX
-  9e:	88 e1       	ldi	r24, 0x18	; 24
-  a0:	80 93 c1 00 	sts	0x00C1, r24	; 0x8000c1 <__TEXT_REGION_LENGTH__+0x7f80c1>
-	UCSR0C = (1 << UCSZ01) | (1 << UCSZ00); // 8 bits, 1 stop, sin paridad
-  a4:	86 e0       	ldi	r24, 0x06	; 6
-  a6:	80 93 c2 00 	sts	0x00C2, r24	; 0x8000c2 <__TEXT_REGION_LENGTH__+0x7f80c2>
-  aa:	08 95       	ret
+    UBRR0H = (uint8_t)(ubrr >> 8);
+ 10e:	90 93 c5 00 	sts	0x00C5, r25	; 0x8000c5 <__TEXT_REGION_LENGTH__+0x7f80c5>
+    UBRR0L = (uint8_t)(ubrr);
+ 112:	80 93 c4 00 	sts	0x00C4, r24	; 0x8000c4 <__TEXT_REGION_LENGTH__+0x7f80c4>
 
-000000ac <uart_enviar_char>:
+    UCSR0B = (1 << RXEN0) | (1 << TXEN0);
+ 116:	88 e1       	ldi	r24, 0x18	; 24
+ 118:	80 93 c1 00 	sts	0x00C1, r24	; 0x8000c1 <__TEXT_REGION_LENGTH__+0x7f80c1>
+    UCSR0C = (1 << UCSZ01) | (1 << UCSZ00);
+ 11c:	86 e0       	ldi	r24, 0x06	; 6
+ 11e:	80 93 c2 00 	sts	0x00C2, r24	; 0x8000c2 <__TEXT_REGION_LENGTH__+0x7f80c2>
+ 122:	08 95       	ret
+
+00000124 <uart_enviar_char>:
 }
 
-// Espera buffer libre y envía un carácter
 static void uart_enviar_char(char dato)
 {
-	while (!(UCSR0A & (1 << UDRE0)));
-  ac:	90 91 c0 00 	lds	r25, 0x00C0	; 0x8000c0 <__TEXT_REGION_LENGTH__+0x7f80c0>
-  b0:	95 ff       	sbrs	r25, 5
-  b2:	fc cf       	rjmp	.-8      	; 0xac <uart_enviar_char>
-	UDR0 = dato;
-  b4:	80 93 c6 00 	sts	0x00C6, r24	; 0x8000c6 <__TEXT_REGION_LENGTH__+0x7f80c6>
-  b8:	08 95       	ret
+    while (!(UCSR0A & (1 << UDRE0)));
+ 124:	90 91 c0 00 	lds	r25, 0x00C0	; 0x8000c0 <__TEXT_REGION_LENGTH__+0x7f80c0>
+ 128:	95 ff       	sbrs	r25, 5
+ 12a:	fc cf       	rjmp	.-8      	; 0x124 <uart_enviar_char>
+    UDR0 = dato;
+ 12c:	80 93 c6 00 	sts	0x00C6, r24	; 0x8000c6 <__TEXT_REGION_LENGTH__+0x7f80c6>
+ 130:	08 95       	ret
 
-000000ba <uart_recibir_char>:
+00000132 <uart_recibir_char>:
 }
 
-// Espera hasta recibir un carácter y lo devuelve
 static char uart_recibir_char(void)
 {
-	while (!(UCSR0A & (1 << RXC0)));
-  ba:	80 91 c0 00 	lds	r24, 0x00C0	; 0x8000c0 <__TEXT_REGION_LENGTH__+0x7f80c0>
-  be:	88 23       	and	r24, r24
-  c0:	e4 f7       	brge	.-8      	; 0xba <uart_recibir_char>
-	return UDR0;
-  c2:	80 91 c6 00 	lds	r24, 0x00C6	; 0x8000c6 <__TEXT_REGION_LENGTH__+0x7f80c6>
+    while (!(UCSR0A & (1 << RXC0)));
+ 132:	80 91 c0 00 	lds	r24, 0x00C0	; 0x8000c0 <__TEXT_REGION_LENGTH__+0x7f80c0>
+ 136:	88 23       	and	r24, r24
+ 138:	e4 f7       	brge	.-8      	; 0x132 <uart_recibir_char>
+    return UDR0;
+ 13a:	80 91 c6 00 	lds	r24, 0x00C6	; 0x8000c6 <__TEXT_REGION_LENGTH__+0x7f80c6>
 }
-  c6:	08 95       	ret
+ 13e:	08 95       	ret
 
-000000c8 <uart_enviar_cadena>:
+00000140 <uart_enviar_cadena>:
 
-// Envía una cadena carácter por carácter hasta encontrar '\0'
 static void uart_enviar_cadena(const char *texto)
 {
-  c8:	cf 93       	push	r28
-  ca:	df 93       	push	r29
-  cc:	ec 01       	movw	r28, r24
-	while (*texto)
-  ce:	03 c0       	rjmp	.+6      	; 0xd6 <uart_enviar_cadena+0xe>
-	uart_enviar_char(*texto++);
-  d0:	21 96       	adiw	r28, 0x01	; 1
-  d2:	0e 94 56 00 	call	0xac	; 0xac <uart_enviar_char>
+ 140:	cf 93       	push	r28
+ 142:	df 93       	push	r29
+ 144:	ec 01       	movw	r28, r24
+    while (*texto)
+ 146:	03 c0       	rjmp	.+6      	; 0x14e <uart_enviar_cadena+0xe>
+        uart_enviar_char(*texto++);
+ 148:	21 96       	adiw	r28, 0x01	; 1
+ 14a:	0e 94 92 00 	call	0x124	; 0x124 <uart_enviar_char>
+    return UDR0;
 }
 
-// Envía una cadena carácter por carácter hasta encontrar '\0'
 static void uart_enviar_cadena(const char *texto)
 {
-	while (*texto)
-  d6:	88 81       	ld	r24, Y
-  d8:	81 11       	cpse	r24, r1
-  da:	fa cf       	rjmp	.-12     	; 0xd0 <uart_enviar_cadena+0x8>
-	uart_enviar_char(*texto++);
+    while (*texto)
+ 14e:	88 81       	ld	r24, Y
+ 150:	81 11       	cpse	r24, r1
+ 152:	fa cf       	rjmp	.-12     	; 0x148 <uart_enviar_cadena+0x8>
+        uart_enviar_char(*texto++);
 }
-  dc:	df 91       	pop	r29
-  de:	cf 91       	pop	r28
-  e0:	08 95       	ret
+ 154:	df 91       	pop	r29
+ 156:	cf 91       	pop	r28
+ 158:	08 95       	ret
 
-000000e2 <uart_enviar_numero>:
+0000015a <uart_enviar_numero>:
 
-// Convierte un número entero a texto y lo envía por UART
 static void uart_enviar_numero(uint16_t numero)
 {
-  e2:	1f 93       	push	r17
-  e4:	cf 93       	push	r28
-  e6:	df 93       	push	r29
-  e8:	00 d0       	rcall	.+0      	; 0xea <uart_enviar_numero+0x8>
-  ea:	00 d0       	rcall	.+0      	; 0xec <uart_enviar_numero+0xa>
-  ec:	00 d0       	rcall	.+0      	; 0xee <uart_enviar_numero+0xc>
-  ee:	cd b7       	in	r28, 0x3d	; 61
-  f0:	de b7       	in	r29, 0x3e	; 62
-  f2:	ac 01       	movw	r20, r24
-	if (numero == 0)
-  f4:	89 2b       	or	r24, r25
-  f6:	91 f5       	brne	.+100    	; 0x15c <uart_enviar_numero+0x7a>
-	{
-		uart_enviar_char('0');
-  f8:	80 e3       	ldi	r24, 0x30	; 48
-  fa:	0e 94 56 00 	call	0xac	; 0xac <uart_enviar_char>
-  fe:	3f c0       	rjmp	.+126    	; 0x17e <uart_enviar_numero+0x9c>
-	char buffer[6];   // máximo 5 dígitos para uint16_t + terminador
-	uint8_t i = 0;
+ 15a:	1f 93       	push	r17
+ 15c:	cf 93       	push	r28
+ 15e:	df 93       	push	r29
+ 160:	00 d0       	rcall	.+0      	; 0x162 <uart_enviar_numero+0x8>
+ 162:	00 d0       	rcall	.+0      	; 0x164 <uart_enviar_numero+0xa>
+ 164:	00 d0       	rcall	.+0      	; 0x166 <uart_enviar_numero+0xc>
+ 166:	cd b7       	in	r28, 0x3d	; 61
+ 168:	de b7       	in	r29, 0x3e	; 62
+ 16a:	ac 01       	movw	r20, r24
+    if (numero == 0)
+ 16c:	89 2b       	or	r24, r25
+ 16e:	91 f5       	brne	.+100    	; 0x1d4 <uart_enviar_numero+0x7a>
+    {
+        uart_enviar_char('0');
+ 170:	80 e3       	ldi	r24, 0x30	; 48
+ 172:	0e 94 92 00 	call	0x124	; 0x124 <uart_enviar_char>
+ 176:	3f c0       	rjmp	.+126    	; 0x1f6 <uart_enviar_numero+0x9c>
+    char buffer[6];
+    uint8_t i = 0;
 
-	while (numero > 0)
-	{
-		buffer[i++] = (numero % 10) + '0';
- 100:	9a 01       	movw	r18, r20
- 102:	ad ec       	ldi	r26, 0xCD	; 205
- 104:	bc ec       	ldi	r27, 0xCC	; 204
- 106:	0e 94 3c 01 	call	0x278	; 0x278 <__umulhisi3>
- 10a:	96 95       	lsr	r25
- 10c:	87 95       	ror	r24
- 10e:	96 95       	lsr	r25
- 110:	87 95       	ror	r24
- 112:	96 95       	lsr	r25
- 114:	87 95       	ror	r24
- 116:	9c 01       	movw	r18, r24
- 118:	22 0f       	add	r18, r18
- 11a:	33 1f       	adc	r19, r19
- 11c:	88 0f       	add	r24, r24
- 11e:	99 1f       	adc	r25, r25
- 120:	88 0f       	add	r24, r24
- 122:	99 1f       	adc	r25, r25
- 124:	88 0f       	add	r24, r24
- 126:	99 1f       	adc	r25, r25
- 128:	82 0f       	add	r24, r18
- 12a:	93 1f       	adc	r25, r19
- 12c:	9a 01       	movw	r18, r20
- 12e:	28 1b       	sub	r18, r24
- 130:	39 0b       	sbc	r19, r25
- 132:	c9 01       	movw	r24, r18
- 134:	e1 e0       	ldi	r30, 0x01	; 1
- 136:	f0 e0       	ldi	r31, 0x00	; 0
- 138:	ec 0f       	add	r30, r28
- 13a:	fd 1f       	adc	r31, r29
- 13c:	e1 0f       	add	r30, r17
- 13e:	f1 1d       	adc	r31, r1
- 140:	80 5d       	subi	r24, 0xD0	; 208
- 142:	80 83       	st	Z, r24
-		numero /= 10;
- 144:	9a 01       	movw	r18, r20
- 146:	0e 94 3c 01 	call	0x278	; 0x278 <__umulhisi3>
- 14a:	ac 01       	movw	r20, r24
- 14c:	56 95       	lsr	r21
- 14e:	47 95       	ror	r20
- 150:	56 95       	lsr	r21
- 152:	47 95       	ror	r20
- 154:	56 95       	lsr	r21
- 156:	47 95       	ror	r20
-	char buffer[6];   // máximo 5 dígitos para uint16_t + terminador
-	uint8_t i = 0;
+    while (numero > 0)
+    {
+        buffer[i++] = (numero % 10) + '0';
+ 178:	9a 01       	movw	r18, r20
+ 17a:	ad ec       	ldi	r26, 0xCD	; 205
+ 17c:	bc ec       	ldi	r27, 0xCC	; 204
+ 17e:	0e 94 7d 01 	call	0x2fa	; 0x2fa <__umulhisi3>
+ 182:	96 95       	lsr	r25
+ 184:	87 95       	ror	r24
+ 186:	96 95       	lsr	r25
+ 188:	87 95       	ror	r24
+ 18a:	96 95       	lsr	r25
+ 18c:	87 95       	ror	r24
+ 18e:	9c 01       	movw	r18, r24
+ 190:	22 0f       	add	r18, r18
+ 192:	33 1f       	adc	r19, r19
+ 194:	88 0f       	add	r24, r24
+ 196:	99 1f       	adc	r25, r25
+ 198:	88 0f       	add	r24, r24
+ 19a:	99 1f       	adc	r25, r25
+ 19c:	88 0f       	add	r24, r24
+ 19e:	99 1f       	adc	r25, r25
+ 1a0:	82 0f       	add	r24, r18
+ 1a2:	93 1f       	adc	r25, r19
+ 1a4:	9a 01       	movw	r18, r20
+ 1a6:	28 1b       	sub	r18, r24
+ 1a8:	39 0b       	sbc	r19, r25
+ 1aa:	c9 01       	movw	r24, r18
+ 1ac:	e1 e0       	ldi	r30, 0x01	; 1
+ 1ae:	f0 e0       	ldi	r31, 0x00	; 0
+ 1b0:	ec 0f       	add	r30, r28
+ 1b2:	fd 1f       	adc	r31, r29
+ 1b4:	e1 0f       	add	r30, r17
+ 1b6:	f1 1d       	adc	r31, r1
+ 1b8:	80 5d       	subi	r24, 0xD0	; 208
+ 1ba:	80 83       	st	Z, r24
+        numero /= 10;
+ 1bc:	9a 01       	movw	r18, r20
+ 1be:	0e 94 7d 01 	call	0x2fa	; 0x2fa <__umulhisi3>
+ 1c2:	ac 01       	movw	r20, r24
+ 1c4:	56 95       	lsr	r21
+ 1c6:	47 95       	ror	r20
+ 1c8:	56 95       	lsr	r21
+ 1ca:	47 95       	ror	r20
+ 1cc:	56 95       	lsr	r21
+ 1ce:	47 95       	ror	r20
+    char buffer[6];
+    uint8_t i = 0;
 
-	while (numero > 0)
-	{
-		buffer[i++] = (numero % 10) + '0';
- 158:	1f 5f       	subi	r17, 0xFF	; 255
- 15a:	01 c0       	rjmp	.+2      	; 0x15e <uart_enviar_numero+0x7c>
- 15c:	10 e0       	ldi	r17, 0x00	; 0
-	}
+    while (numero > 0)
+    {
+        buffer[i++] = (numero % 10) + '0';
+ 1d0:	1f 5f       	subi	r17, 0xFF	; 255
+ 1d2:	01 c0       	rjmp	.+2      	; 0x1d6 <uart_enviar_numero+0x7c>
+ 1d4:	10 e0       	ldi	r17, 0x00	; 0
+    }
 
-	char buffer[6];   // máximo 5 dígitos para uint16_t + terminador
-	uint8_t i = 0;
+    char buffer[6];
+    uint8_t i = 0;
 
-	while (numero > 0)
- 15e:	41 15       	cp	r20, r1
- 160:	51 05       	cpc	r21, r1
- 162:	71 f6       	brne	.-100    	; 0x100 <uart_enviar_numero+0x1e>
- 164:	0a c0       	rjmp	.+20     	; 0x17a <uart_enviar_numero+0x98>
-		numero /= 10;
-	}
+    while (numero > 0)
+ 1d6:	41 15       	cp	r20, r1
+ 1d8:	51 05       	cpc	r21, r1
+ 1da:	71 f6       	brne	.-100    	; 0x178 <uart_enviar_numero+0x1e>
+ 1dc:	0a c0       	rjmp	.+20     	; 0x1f2 <uart_enviar_numero+0x98>
+        buffer[i++] = (numero % 10) + '0';
+        numero /= 10;
+    }
 
-	// Enviar dígitos en orden inverso
-	while (i > 0)
-	uart_enviar_char(buffer[--i]);
- 166:	11 50       	subi	r17, 0x01	; 1
- 168:	e1 e0       	ldi	r30, 0x01	; 1
- 16a:	f0 e0       	ldi	r31, 0x00	; 0
- 16c:	ec 0f       	add	r30, r28
- 16e:	fd 1f       	adc	r31, r29
- 170:	e1 0f       	add	r30, r17
- 172:	f1 1d       	adc	r31, r1
- 174:	80 81       	ld	r24, Z
- 176:	0e 94 56 00 	call	0xac	; 0xac <uart_enviar_char>
-		buffer[i++] = (numero % 10) + '0';
-		numero /= 10;
-	}
+    while (i > 0)
+        uart_enviar_char(buffer[--i]);
+ 1de:	11 50       	subi	r17, 0x01	; 1
+ 1e0:	e1 e0       	ldi	r30, 0x01	; 1
+ 1e2:	f0 e0       	ldi	r31, 0x00	; 0
+ 1e4:	ec 0f       	add	r30, r28
+ 1e6:	fd 1f       	adc	r31, r29
+ 1e8:	e1 0f       	add	r30, r17
+ 1ea:	f1 1d       	adc	r31, r1
+ 1ec:	80 81       	ld	r24, Z
+ 1ee:	0e 94 92 00 	call	0x124	; 0x124 <uart_enviar_char>
+    {
+        buffer[i++] = (numero % 10) + '0';
+        numero /= 10;
+    }
 
-	// Enviar dígitos en orden inverso
-	while (i > 0)
- 17a:	11 11       	cpse	r17, r1
- 17c:	f4 cf       	rjmp	.-24     	; 0x166 <uart_enviar_numero+0x84>
-	uart_enviar_char(buffer[--i]);
+    while (i > 0)
+ 1f2:	11 11       	cpse	r17, r1
+ 1f4:	f4 cf       	rjmp	.-24     	; 0x1de <uart_enviar_numero+0x84>
+        uart_enviar_char(buffer[--i]);
 }
- 17e:	26 96       	adiw	r28, 0x06	; 6
- 180:	0f b6       	in	r0, 0x3f	; 63
- 182:	f8 94       	cli
- 184:	de bf       	out	0x3e, r29	; 62
- 186:	0f be       	out	0x3f, r0	; 63
- 188:	cd bf       	out	0x3d, r28	; 61
- 18a:	df 91       	pop	r29
- 18c:	cf 91       	pop	r28
- 18e:	1f 91       	pop	r17
- 190:	08 95       	ret
+ 1f6:	26 96       	adiw	r28, 0x06	; 6
+ 1f8:	0f b6       	in	r0, 0x3f	; 63
+ 1fa:	f8 94       	cli
+ 1fc:	de bf       	out	0x3e, r29	; 62
+ 1fe:	0f be       	out	0x3f, r0	; 63
+ 200:	cd bf       	out	0x3d, r28	; 61
+ 202:	df 91       	pop	r29
+ 204:	cf 91       	pop	r28
+ 206:	1f 91       	pop	r17
+ 208:	08 95       	ret
 
-00000192 <menu_enviar_ascii>:
-	uart_enviar_cadena("\r\n");
+0000020a <menu_enviar_ascii>:
+    uart_enviar_numero(leer_adc(0));
+    uart_enviar_cadena("\r\n");
 }
 
-// Opción 2: Recibe un carácter y muestra su valor ASCII decimal
 static void menu_enviar_ascii(void)
 {
- 192:	cf 93       	push	r28
-	uart_enviar_cadena("Ingrese un caracter: ");
- 194:	80 e0       	ldi	r24, 0x00	; 0
- 196:	91 e0       	ldi	r25, 0x01	; 1
- 198:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-	char caracter = uart_recibir_char();
- 19c:	0e 94 5d 00 	call	0xba	; 0xba <uart_recibir_char>
- 1a0:	c8 2f       	mov	r28, r24
-	uart_enviar_cadena("\r\nCaracter recibido: ");
- 1a2:	86 e1       	ldi	r24, 0x16	; 22
- 1a4:	91 e0       	ldi	r25, 0x01	; 1
- 1a6:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-	uart_enviar_char(caracter);
- 1aa:	8c 2f       	mov	r24, r28
- 1ac:	0e 94 56 00 	call	0xac	; 0xac <uart_enviar_char>
-	uart_enviar_cadena("\r\nValor ASCII decimal: ");
- 1b0:	8c e2       	ldi	r24, 0x2C	; 44
- 1b2:	91 e0       	ldi	r25, 0x01	; 1
- 1b4:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-	uart_enviar_numero((uint8_t)caracter);
- 1b8:	8c 2f       	mov	r24, r28
- 1ba:	90 e0       	ldi	r25, 0x00	; 0
- 1bc:	0e 94 71 00 	call	0xe2	; 0xe2 <uart_enviar_numero>
-	uart_enviar_cadena("\r\n");
- 1c0:	8a e6       	ldi	r24, 0x6A	; 106
- 1c2:	91 e0       	ldi	r25, 0x01	; 1
- 1c4:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-}
- 1c8:	cf 91       	pop	r28
- 1ca:	08 95       	ret
+ 20a:	cf 93       	push	r28
+    uart_enviar_cadena("Ingrese un caracter: ");
+ 20c:	80 e0       	ldi	r24, 0x00	; 0
+ 20e:	91 e0       	ldi	r25, 0x01	; 1
+ 210:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
 
-000001cc <iniciar_adc>:
+    char caracter = uart_recibir_char();
+ 214:	0e 94 99 00 	call	0x132	; 0x132 <uart_recibir_char>
+ 218:	c8 2f       	mov	r28, r24
+    uint8_t ascii = (uint8_t)caracter;
+
+    uart_enviar_cadena("\r\nCaracter recibido: ");
+ 21a:	86 e1       	ldi	r24, 0x16	; 22
+ 21c:	91 e0       	ldi	r25, 0x01	; 1
+ 21e:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+    uart_enviar_char(caracter);
+ 222:	8c 2f       	mov	r24, r28
+ 224:	0e 94 92 00 	call	0x124	; 0x124 <uart_enviar_char>
+
+    uart_enviar_cadena("\r\nValor ASCII decimal: ");
+ 228:	8c e2       	ldi	r24, 0x2C	; 44
+ 22a:	91 e0       	ldi	r25, 0x01	; 1
+ 22c:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+    uart_enviar_numero(ascii);
+ 230:	8c 2f       	mov	r24, r28
+ 232:	90 e0       	ldi	r25, 0x00	; 0
+ 234:	0e 94 ad 00 	call	0x15a	; 0x15a <uart_enviar_numero>
+    uart_enviar_cadena("\r\n");
+ 238:	8a e6       	ldi	r24, 0x6A	; 106
+ 23a:	91 e0       	ldi	r25, 0x01	; 1
+ 23c:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+
+    // Mostrar valor ASCII en LEDs D13 a D6
+    mostrar_ascii_leds(ascii);
+ 240:	8c 2f       	mov	r24, r28
+ 242:	0e 94 58 00 	call	0xb0	; 0xb0 <mostrar_ascii_leds>
+}
+ 246:	cf 91       	pop	r28
+ 248:	08 95       	ret
+
+0000024a <iniciar_adc>:
 
 // ADC
-// Configura AVcc como referencia y prescaler /128
+
 static void iniciar_adc(void)
 {
-	ADMUX  = (1 << REFS0);
- 1cc:	80 e4       	ldi	r24, 0x40	; 64
- 1ce:	80 93 7c 00 	sts	0x007C, r24	; 0x80007c <__TEXT_REGION_LENGTH__+0x7f807c>
-	ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
- 1d2:	87 e8       	ldi	r24, 0x87	; 135
- 1d4:	80 93 7a 00 	sts	0x007A, r24	; 0x80007a <__TEXT_REGION_LENGTH__+0x7f807a>
- 1d8:	08 95       	ret
+    ADMUX  = (1 << REFS0);
+ 24a:	80 e4       	ldi	r24, 0x40	; 64
+ 24c:	80 93 7c 00 	sts	0x007C, r24	; 0x80007c <__TEXT_REGION_LENGTH__+0x7f807c>
+    ADCSRA = (1 << ADEN) | (1 << ADPS2) | (1 << ADPS1) | (1 << ADPS0);
+ 250:	87 e8       	ldi	r24, 0x87	; 135
+ 252:	80 93 7a 00 	sts	0x007A, r24	; 0x80007a <__TEXT_REGION_LENGTH__+0x7f807a>
+ 256:	08 95       	ret
 
-000001da <leer_adc>:
+00000258 <leer_adc>:
 }
 
-// Selecciona el canal, inicia conversión y devuelve el resultado
 static uint16_t leer_adc(uint8_t canal)
 {
-	ADMUX = (ADMUX & 0xF0) | (canal & 0x07) | (1 << REFS0);
- 1da:	ec e7       	ldi	r30, 0x7C	; 124
- 1dc:	f0 e0       	ldi	r31, 0x00	; 0
- 1de:	90 81       	ld	r25, Z
- 1e0:	90 7f       	andi	r25, 0xF0	; 240
- 1e2:	87 70       	andi	r24, 0x07	; 7
- 1e4:	89 2b       	or	r24, r25
- 1e6:	80 64       	ori	r24, 0x40	; 64
- 1e8:	80 83       	st	Z, r24
-	ADCSRA |= (1 << ADSC);
- 1ea:	ea e7       	ldi	r30, 0x7A	; 122
- 1ec:	f0 e0       	ldi	r31, 0x00	; 0
- 1ee:	80 81       	ld	r24, Z
- 1f0:	80 64       	ori	r24, 0x40	; 64
- 1f2:	80 83       	st	Z, r24
-	while (ADCSRA & (1 << ADSC));
- 1f4:	80 91 7a 00 	lds	r24, 0x007A	; 0x80007a <__TEXT_REGION_LENGTH__+0x7f807a>
- 1f8:	86 fd       	sbrc	r24, 6
- 1fa:	fc cf       	rjmp	.-8      	; 0x1f4 <leer_adc+0x1a>
-	return ADC;
- 1fc:	80 91 78 00 	lds	r24, 0x0078	; 0x800078 <__TEXT_REGION_LENGTH__+0x7f8078>
- 200:	90 91 79 00 	lds	r25, 0x0079	; 0x800079 <__TEXT_REGION_LENGTH__+0x7f8079>
- 204:	08 95       	ret
+    ADMUX = (ADMUX & 0xF0) | (canal & 0x07) | (1 << REFS0);
+ 258:	ec e7       	ldi	r30, 0x7C	; 124
+ 25a:	f0 e0       	ldi	r31, 0x00	; 0
+ 25c:	90 81       	ld	r25, Z
+ 25e:	90 7f       	andi	r25, 0xF0	; 240
+ 260:	87 70       	andi	r24, 0x07	; 7
+ 262:	89 2b       	or	r24, r25
+ 264:	80 64       	ori	r24, 0x40	; 64
+ 266:	80 83       	st	Z, r24
 
-00000206 <menu_leer_potenciometro>:
+    ADCSRA |= (1 << ADSC);
+ 268:	ea e7       	ldi	r30, 0x7A	; 122
+ 26a:	f0 e0       	ldi	r31, 0x00	; 0
+ 26c:	80 81       	ld	r24, Z
+ 26e:	80 64       	ori	r24, 0x40	; 64
+ 270:	80 83       	st	Z, r24
+    while (ADCSRA & (1 << ADSC));
+ 272:	80 91 7a 00 	lds	r24, 0x007A	; 0x80007a <__TEXT_REGION_LENGTH__+0x7f807a>
+ 276:	86 fd       	sbrc	r24, 6
+ 278:	fc cf       	rjmp	.-8      	; 0x272 <leer_adc+0x1a>
+
+    return ADC;
+ 27a:	80 91 78 00 	lds	r24, 0x0078	; 0x800078 <__TEXT_REGION_LENGTH__+0x7f8078>
+ 27e:	90 91 79 00 	lds	r25, 0x0079	; 0x800079 <__TEXT_REGION_LENGTH__+0x7f8079>
+ 282:	08 95       	ret
+
+00000284 <menu_leer_potenciometro>:
 
 // OPCIONES DEL MENÚ
-// Opción 1: Lee el canal A0 y envía el valor por UART
+
 static void menu_leer_potenciometro(void)
 {
-	uart_enviar_cadena("Valor del potenciometro ADC: ");
- 206:	84 e4       	ldi	r24, 0x44	; 68
- 208:	91 e0       	ldi	r25, 0x01	; 1
- 20a:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-	uart_enviar_numero(leer_adc(0));
- 20e:	80 e0       	ldi	r24, 0x00	; 0
- 210:	0e 94 ed 00 	call	0x1da	; 0x1da <leer_adc>
- 214:	0e 94 71 00 	call	0xe2	; 0xe2 <uart_enviar_numero>
-	uart_enviar_cadena("\r\n");
- 218:	8a e6       	ldi	r24, 0x6A	; 106
- 21a:	91 e0       	ldi	r25, 0x01	; 1
- 21c:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
- 220:	08 95       	ret
+    uart_enviar_cadena("Valor del potenciometro ADC: ");
+ 284:	84 e4       	ldi	r24, 0x44	; 68
+ 286:	91 e0       	ldi	r25, 0x01	; 1
+ 288:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+    uart_enviar_numero(leer_adc(0));
+ 28c:	80 e0       	ldi	r24, 0x00	; 0
+ 28e:	0e 94 2c 01 	call	0x258	; 0x258 <leer_adc>
+ 292:	0e 94 ad 00 	call	0x15a	; 0x15a <uart_enviar_numero>
+    uart_enviar_cadena("\r\n");
+ 296:	8a e6       	ldi	r24, 0x6A	; 106
+ 298:	91 e0       	ldi	r25, 0x01	; 1
+ 29a:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+ 29e:	08 95       	ret
 
-00000222 <main>:
+000002a0 <main>:
 static void     menu_enviar_ascii(void);
 
-//  MAIN
+// MAIN
 int main(void)
 {
-	iniciar_uart(BAUD_9600);
- 222:	87 e6       	ldi	r24, 0x67	; 103
- 224:	90 e0       	ldi	r25, 0x00	; 0
- 226:	0e 94 4b 00 	call	0x96	; 0x96 <iniciar_uart>
-	iniciar_adc();
- 22a:	0e 94 e6 00 	call	0x1cc	; 0x1cc <iniciar_adc>
+    iniciar_uart(BAUD_9600);
+ 2a0:	87 e6       	ldi	r24, 0x67	; 103
+ 2a2:	90 e0       	ldi	r25, 0x00	; 0
+ 2a4:	0e 94 87 00 	call	0x10e	; 0x10e <iniciar_uart>
+    iniciar_adc();
+ 2a8:	0e 94 25 01 	call	0x24a	; 0x24a <iniciar_adc>
+    iniciar_leds_ascii();
+ 2ac:	0e 94 4b 00 	call	0x96	; 0x96 <iniciar_leds_ascii>
 
-	for (;;)
-	{
-		// Mostrar menú
-		uart_enviar_cadena("\r\n MENU \r\n");
- 22e:	82 e6       	ldi	r24, 0x62	; 98
- 230:	91 e0       	ldi	r25, 0x01	; 1
- 232:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-		uart_enviar_cadena("1. Leer Potenciometro\r\n");
- 236:	8d e6       	ldi	r24, 0x6D	; 109
- 238:	91 e0       	ldi	r25, 0x01	; 1
- 23a:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
-		uart_enviar_cadena("2. Enviar ASCII\r\n");
- 23e:	85 e8       	ldi	r24, 0x85	; 133
- 240:	91 e0       	ldi	r25, 0x01	; 1
- 242:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
+    for (;;)
+    {
+        uart_enviar_cadena("\r\n MENU \r\n");
+ 2b0:	82 e6       	ldi	r24, 0x62	; 98
+ 2b2:	91 e0       	ldi	r25, 0x01	; 1
+ 2b4:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+        uart_enviar_cadena("1. Leer Potenciometro\r\n");
+ 2b8:	8d e6       	ldi	r24, 0x6D	; 109
+ 2ba:	91 e0       	ldi	r25, 0x01	; 1
+ 2bc:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+        uart_enviar_cadena("2. Enviar ASCII\r\n");
+ 2c0:	85 e8       	ldi	r24, 0x85	; 133
+ 2c2:	91 e0       	ldi	r25, 0x01	; 1
+ 2c4:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
 
-		// Leer opción y hacer eco
-		char opcion = uart_recibir_char();
- 246:	0e 94 5d 00 	call	0xba	; 0xba <uart_recibir_char>
- 24a:	c8 2f       	mov	r28, r24
-		uart_enviar_char(opcion);
- 24c:	0e 94 56 00 	call	0xac	; 0xac <uart_enviar_char>
-		uart_enviar_cadena("\r\n");
- 250:	8a e6       	ldi	r24, 0x6A	; 106
- 252:	91 e0       	ldi	r25, 0x01	; 1
- 254:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
+        char opcion = uart_recibir_char();
+ 2c8:	0e 94 99 00 	call	0x132	; 0x132 <uart_recibir_char>
+ 2cc:	c8 2f       	mov	r28, r24
+        uart_enviar_char(opcion);
+ 2ce:	0e 94 92 00 	call	0x124	; 0x124 <uart_enviar_char>
+        uart_enviar_cadena("\r\n");
+ 2d2:	8a e6       	ldi	r24, 0x6A	; 106
+ 2d4:	91 e0       	ldi	r25, 0x01	; 1
+ 2d6:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
 
-		// Ejecutar opción seleccionada
-		switch (opcion)
- 258:	c1 33       	cpi	r28, 0x31	; 49
- 25a:	19 f0       	breq	.+6      	; 0x262 <main+0x40>
- 25c:	c2 33       	cpi	r28, 0x32	; 50
- 25e:	21 f0       	breq	.+8      	; 0x268 <main+0x46>
- 260:	06 c0       	rjmp	.+12     	; 0x26e <main+0x4c>
-		{
-			case '1': menu_leer_potenciometro(); break;
- 262:	0e 94 03 01 	call	0x206	; 0x206 <menu_leer_potenciometro>
- 266:	e3 cf       	rjmp	.-58     	; 0x22e <main+0xc>
-			case '2': menu_enviar_ascii();        break;
- 268:	0e 94 c9 00 	call	0x192	; 0x192 <menu_enviar_ascii>
- 26c:	e0 cf       	rjmp	.-64     	; 0x22e <main+0xc>
-			default:  uart_enviar_cadena("Opcion no valida.\r\n"); break;
- 26e:	87 e9       	ldi	r24, 0x97	; 151
- 270:	91 e0       	ldi	r25, 0x01	; 1
- 272:	0e 94 64 00 	call	0xc8	; 0xc8 <uart_enviar_cadena>
- 276:	db cf       	rjmp	.-74     	; 0x22e <main+0xc>
+        switch (opcion)
+ 2da:	c1 33       	cpi	r28, 0x31	; 49
+ 2dc:	19 f0       	breq	.+6      	; 0x2e4 <main+0x44>
+ 2de:	c2 33       	cpi	r28, 0x32	; 50
+ 2e0:	21 f0       	breq	.+8      	; 0x2ea <main+0x4a>
+ 2e2:	06 c0       	rjmp	.+12     	; 0x2f0 <main+0x50>
+        {
+            case '1':
+                menu_leer_potenciometro();
+ 2e4:	0e 94 42 01 	call	0x284	; 0x284 <menu_leer_potenciometro>
+                break;
+ 2e8:	e3 cf       	rjmp	.-58     	; 0x2b0 <main+0x10>
 
-00000278 <__umulhisi3>:
- 278:	a2 9f       	mul	r26, r18
- 27a:	b0 01       	movw	r22, r0
- 27c:	b3 9f       	mul	r27, r19
- 27e:	c0 01       	movw	r24, r0
- 280:	a3 9f       	mul	r26, r19
- 282:	70 0d       	add	r23, r0
- 284:	81 1d       	adc	r24, r1
- 286:	11 24       	eor	r1, r1
- 288:	91 1d       	adc	r25, r1
- 28a:	b2 9f       	mul	r27, r18
- 28c:	70 0d       	add	r23, r0
- 28e:	81 1d       	adc	r24, r1
- 290:	11 24       	eor	r1, r1
- 292:	91 1d       	adc	r25, r1
- 294:	08 95       	ret
+            case '2':
+                menu_enviar_ascii();
+ 2ea:	0e 94 05 01 	call	0x20a	; 0x20a <menu_enviar_ascii>
+                break;
+ 2ee:	e0 cf       	rjmp	.-64     	; 0x2b0 <main+0x10>
 
-00000296 <_exit>:
- 296:	f8 94       	cli
+            default:
+                uart_enviar_cadena("Opcion no valida.\r\n");
+ 2f0:	87 e9       	ldi	r24, 0x97	; 151
+ 2f2:	91 e0       	ldi	r25, 0x01	; 1
+ 2f4:	0e 94 a0 00 	call	0x140	; 0x140 <uart_enviar_cadena>
+                break;
+ 2f8:	db cf       	rjmp	.-74     	; 0x2b0 <main+0x10>
 
-00000298 <__stop_program>:
- 298:	ff cf       	rjmp	.-2      	; 0x298 <__stop_program>
+000002fa <__umulhisi3>:
+ 2fa:	a2 9f       	mul	r26, r18
+ 2fc:	b0 01       	movw	r22, r0
+ 2fe:	b3 9f       	mul	r27, r19
+ 300:	c0 01       	movw	r24, r0
+ 302:	a3 9f       	mul	r26, r19
+ 304:	70 0d       	add	r23, r0
+ 306:	81 1d       	adc	r24, r1
+ 308:	11 24       	eor	r1, r1
+ 30a:	91 1d       	adc	r25, r1
+ 30c:	b2 9f       	mul	r27, r18
+ 30e:	70 0d       	add	r23, r0
+ 310:	81 1d       	adc	r24, r1
+ 312:	11 24       	eor	r1, r1
+ 314:	91 1d       	adc	r25, r1
+ 316:	08 95       	ret
+
+00000318 <_exit>:
+ 318:	f8 94       	cli
+
+0000031a <__stop_program>:
+ 31a:	ff cf       	rjmp	.-2      	; 0x31a <__stop_program>
